@@ -1,4 +1,4 @@
-import { DATABASE_URL } from './src/utils/constants';
+import { DATABASE_URL } from "./src/utils/constants";
 import { defineConfig } from "prisma/config";
 
 export default defineConfig({
