@@ -1,25 +1,24 @@
-import { StoreChunkInterface } from "../services/vector.service";
 import { RagInterface } from "../interfaces/RagInterface";
 import { EmbeddingModelInterface } from "../interfaces/EmbeddingModel";
 import { LoaderInterface } from "../interfaces/LoaderInterface";
 import { VectorDBInterface } from "../interfaces/VectorDbInterface";
 import { DocumentLoadInterface } from "../interfaces/DocumentLoadInterface";
-import { EmbeddedChunk } from "../interfaces/EmbbededChunkInterface";
+import { StoreChunkInterface } from "../interfaces/StoreChunkInterface";
+import { ChunkStrategyInterface } from "../interfaces/ChunkStrategyInterface";
 
 export class RAG implements RagInterface {
-  private readonly CHUNK_SIZE = 1000;
-  private readonly OVERLAP = 150;
   constructor(
     private embeddModel: EmbeddingModelInterface,
     private vectorDb: VectorDBInterface,
     private docsLoader: LoaderInterface,
+    private chunkStrategy: ChunkStrategyInterface,
   ) {}
   public async ingestDocuments(folderPath: string): Promise<void> {
     try {
       const documentsText = await this.loadDocuments(folderPath);
-      const documentsTextWithChunks = this.chunkDocuments(documentsText);
-      const documentsTextWithEmbeddedChunks = await this.embeddDocuments(documentsTextWithChunks);
-      await this.storeInVectorDb(documentsTextWithEmbeddedChunks);
+      const documentsTextWithChunks = this.chunkStrategy.chunkDocuments(documentsText);
+      const documentsTextWithEmbeddedChunkInterfaces = await this.embeddDocuments(documentsTextWithChunks);
+      await this.storeInVectorDb(documentsTextWithEmbeddedChunkInterfaces);
     } catch (e) {
       throw Error("Nie udało się preprocesować dokumentów");
     }
@@ -47,35 +46,6 @@ export class RAG implements RagInterface {
     } catch (err: any) {
       throw Error("Nie udało zaladować dokumentów");
     }
-  }
-  private chunkDocuments(docs: DocumentLoadInterface[]): DocumentLoadInterface[] {
-    return docs.map((doc) => {
-      const words = doc.content.split(/\s+/).filter(Boolean);
-
-      const chunkSize = this.CHUNK_SIZE;
-      const overlap = this.OVERLAP;
-
-      if (chunkSize <= overlap) {
-        throw new Error("CHUNK_SIZE must be greater than OVERLAP");
-      }
-
-      const chunks: EmbeddedChunk[] = [];
-
-      let start = 0;
-      while (start < words.length) {
-        const end = Math.min(start + chunkSize, words.length);
-        const chunk = words.slice(start, end).join(" ");
-        chunks.push({
-          content: chunk,
-          vector: [],
-        });
-        start += chunkSize - overlap;
-      }
-      return {
-        ...doc,
-        chunks,
-      };
-    });
   }
   private async embeddDocuments(docs: DocumentLoadInterface[]): Promise<DocumentLoadInterface[]> {
     try {

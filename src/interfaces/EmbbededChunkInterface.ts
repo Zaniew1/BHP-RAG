@@ -1,4 +1,4 @@
-export interface EmbeddedChunk {
+export interface EmbeddedChunkInterface {
   content: string;
   vector: number[];
 }

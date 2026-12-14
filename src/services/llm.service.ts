@@ -1,11 +1,9 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { LLM_MODEL, OPENAI_API_KEY } from "../utils/constants";
-import { rag } from "./rag.service";
 import { LLMModelInterface } from "../interfaces/LLMModelInterface";
-import { RagInterface } from "../interfaces/RagInterface";
 
 export class LLM implements LLMModelInterface {
-  constructor(private rag: RagInterface) {}
+  constructor() {}
   private llm = new ChatOpenAI({
     model: LLM_MODEL,
     temperature: 0.2,
@@ -37,5 +35,3 @@ export class LLM implements LLMModelInterface {
     return response.content.toString();
   }
 }
-
-export const llmModel = new LLM(rag);

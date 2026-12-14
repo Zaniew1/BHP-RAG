@@ -1,4 +1,4 @@
-import { EmbeddedChunk } from "../interfaces/EmbbededChunkInterface";
+import { EmbeddedChunkInterface } from "../interfaces/EmbbededChunkInterface";
 import { EmbeddingModelInterface } from "../interfaces/EmbeddingModel";
 import { EMBEDDING_MODEL, OPENAI_API_KEY } from "../utils/constants";
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -8,7 +8,7 @@ export class EmbeddingClass implements EmbeddingModelInterface {
   async embedText(text: string): Promise<number[]> {
     return await this.embedModel.embedText(text);
   }
-  async embedTexts(texts: string[]): Promise<EmbeddedChunk[]> {
+  async embedTexts(texts: string[]): Promise<EmbeddedChunkInterface[]> {
     return await this.embedModel.embedTexts(texts);
   }
 }
@@ -24,7 +24,7 @@ export class OpenAiEmbed implements EmbeddingModelInterface {
     }
     return await this.model.embedQuery(text);
   }
-  async embedTexts(texts: string[]): Promise<EmbeddedChunk[]> {
+  async embedTexts(texts: string[]): Promise<EmbeddedChunkInterface[]> {
     if (!texts.length) {
       throw new Error("No texts provided for embedding");
     }
