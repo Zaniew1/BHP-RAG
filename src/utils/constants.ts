@@ -24,3 +24,6 @@ export const APP_VERSION = getEnv('APP_VERSION', 'v1.1.1');
 export const APP_ORIGIN = getEnv('APP_ORIGIN', 'http://localhost');
 export const DATABASE_URL = getEnv('DATABASE_URL');
 export const OPENAI_API_KEY = getEnv('OPENAI_API_KEY');
+export const QDRANT_URL = getEnv('QDRANT_URL', 'http://localhost:6333');
+export const QDRANT_API_KEY = getEnv('QDRANT_API_KEY', '');
+export const EMBEDDING_DIMENSIONS = Number(getEnv('EMBEDDING_DIMENSIONS', '1536'));
