@@ -6,13 +6,16 @@ import { StoreDocInterface } from "../interfaces/StoreDocInterface";
 import { StoreChunkInterface } from "../interfaces/StoreChunkInterface";
 import { DatabaseSelectStoreChunkInterface } from "../interfaces/DatabaseSelectStoreChunkInterface";
 
-const adapter = new PrismaPg({ connectionString: DATABASE_URL });
-export const prisma = new PrismaClient({ adapter });
-
-export class PrismaVector implements VectorDBInterface {
+export class PostgresVector implements VectorDBInterface {
+  private adapter: PrismaPg;
+  private prisma: PrismaClient;
+  constructor() {
+    this.adapter = new PrismaPg({ connectionString: DATABASE_URL });
+    this.prisma = new PrismaClient({ adapter: this.adapter });
+  }
   async storeChunk({ documentId, content, embedding, chunkIndex }: StoreChunkInterface) {
     const vectorString = `[${embedding.join(",")}]`;
-    return prisma.$executeRawUnsafe(
+    return this.prisma.$executeRawUnsafe(
       `
             INSERT INTO "DocumentChunk" ("documentId", "content", "chunkIndex", "embedding")
             VALUES ($1, $2, $3, $4::vector)
@@ -24,7 +27,7 @@ export class PrismaVector implements VectorDBInterface {
     );
   }
   async storeDoc({ title, content, sourcePath }: StoreDocInterface): Promise<number> {
-    const result = await prisma.$queryRaw<{ id: number }[]>`
+    const result = await this.prisma.$queryRaw<{ id: number }[]>`
         INSERT INTO "Document" ("title", "content", "sourcePath")
         VALUES (${title}, ${content}, ${sourcePath}) RETURNING id`;
     return result[0].id;
@@ -33,7 +36,7 @@ export class PrismaVector implements VectorDBInterface {
   async searchSimilarChunks(embedding: number[], limit = 5): Promise<StoreChunkInterface[]> {
     const embeddingString = `[${embedding.join(",")}]`;
 
-    return prisma.$queryRawUnsafe(`
+    return this.prisma.$queryRawUnsafe(`
         SELECT id, content, "documentId", "chunkIndex"
         FROM "DocumentChunk"
         ORDER BY embedding <=> '${embeddingString}'::vector
@@ -42,7 +45,7 @@ export class PrismaVector implements VectorDBInterface {
   }
   async checkDocExistance(title: string): Promise<StoreDocInterface | null> {
     try {
-      const existingDoc = await prisma.document.findFirst({ where: { title: title } });
+      const existingDoc = await this.prisma.document.findFirst({ where: { title: title } });
       return existingDoc;
     } catch (err: any) {
       throw Error("Nie udało sie checkDocExistance w bazie, problem z bazą danych");
@@ -50,15 +53,15 @@ export class PrismaVector implements VectorDBInterface {
   }
   async cleanDatabase(): Promise<void> {
     try {
-      await prisma.documentChunk.deleteMany();
-      await prisma.document.deleteMany();
+      await this.prisma.documentChunk.deleteMany();
+      await this.prisma.document.deleteMany();
     } catch (err: any) {
       throw Error("Nie udało sie cleanDatabase w bazie, problem z bazą danych");
     }
   }
   async getDocuments(): Promise<StoreDocInterface[]> {
     try {
-      const documents = await prisma.document.findMany();
+      const documents = await this.prisma.document.findMany();
       return documents;
     } catch (err: any) {
       throw Error("Nie udało sie getDocuments w bazie, problem z bazą danych");
@@ -66,14 +69,14 @@ export class PrismaVector implements VectorDBInterface {
   }
   async getDocumentChunks(id: number): Promise<DatabaseSelectStoreChunkInterface[]> {
     try {
-      return prisma.documentChunk.findMany({ where: { documentId: id } });
+      return await this.prisma.documentChunk.findMany({ where: { documentId: id } });
     } catch (err: any) {
       throw Error("Nie udało sie getDocumentChunks w bazie, problem z bazą danych");
     }
   }
   async getChunks(id: number[]): Promise<DatabaseSelectStoreChunkInterface[]> {
     try {
-      return prisma.documentChunk.findMany({
+      return await this.prisma.documentChunk.findMany({
         where: {
           id: { in: id },
         },
@@ -84,7 +87,7 @@ export class PrismaVector implements VectorDBInterface {
   }
   async searchChunksByKeywords(query: string, limit = 5): Promise<DatabaseSelectStoreChunkInterface[]> {
     try {
-      return await prisma.$queryRawUnsafe(
+      return await this.prisma.$queryRawUnsafe(
         `
                 SELECT id, content, "documentId", "chunkIndex"
                 FROM "DocumentChunk"

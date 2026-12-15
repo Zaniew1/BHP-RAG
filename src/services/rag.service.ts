@@ -16,7 +16,7 @@ export class RAG implements RagInterface {
   public async ingestDocuments(folderPath: string): Promise<void> {
     try {
       const documentsText = await this.loadDocuments(folderPath);
-      const documentsTextWithChunks = this.chunkStrategy.chunkDocuments(documentsText);
+      const documentsTextWithChunks = await this.chunkStrategy.chunkDocuments(documentsText);
       const documentsTextWithEmbeddedChunkInterfaces = await this.embeddDocuments(documentsTextWithChunks);
       await this.storeInVectorDb(documentsTextWithEmbeddedChunkInterfaces);
     } catch (e) {

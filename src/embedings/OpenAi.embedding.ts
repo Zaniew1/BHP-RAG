@@ -3,16 +3,6 @@ import { EmbeddingModelInterface } from "../interfaces/EmbeddingModel";
 import { EMBEDDING_MODEL, OPENAI_API_KEY } from "../utils/constants";
 import { OpenAIEmbeddings } from "@langchain/openai";
 
-export class EmbeddingClass implements EmbeddingModelInterface {
-  constructor(private embedModel: EmbeddingModelInterface) {}
-  async embedText(text: string): Promise<number[]> {
-    return await this.embedModel.embedText(text);
-  }
-  async embedTexts(texts: string[]): Promise<EmbeddedChunkInterface[]> {
-    return await this.embedModel.embedTexts(texts);
-  }
-}
-
 export class OpenAiEmbed implements EmbeddingModelInterface {
   private model = new OpenAIEmbeddings({
     apiKey: OPENAI_API_KEY,
@@ -37,6 +27,3 @@ export class OpenAiEmbed implements EmbeddingModelInterface {
     }));
   }
 }
-
-const openAiEmbedding = new OpenAiEmbed();
-export const embedding = new EmbeddingClass(openAiEmbedding);
