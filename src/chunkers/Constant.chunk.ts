@@ -4,8 +4,8 @@ import { EmbeddedChunkInterface } from "../interfaces/EmbbededChunkInterface";
 
 export class ConstantChunkStrategy implements ChunkStrategyInterface {
   constructor(
-    private readonly CHUNK_SIZE: number = 1000,
-    private readonly OVERLAP: number = 150,
+    public CHUNK_SIZE: number = 1000,
+    public OVERLAP: number = 150,
   ) {}
   chunkDocuments(docs: DocumentLoadInterface[]): DocumentLoadInterface[] {
     return docs.map((doc) => {
